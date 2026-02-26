@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Our Trip Surprise ❤️✈️</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      color: white;
+      background-image: url("https://images.unsplash.com/photo-1507525428034-b723cf961d3e");
+      background-size: cover;
+      background-position: center;
+    }
+
+    .container {
+      background: rgba(0,0,0,0.55);
+      min-height: 100vh;
+      padding: 30px 20px;
+    }
+
+    h1 { margin-bottom: 5px; }
+
+    .option {
+      display: block;
+      background: white;
+      color: #333;
+      margin: 12px auto;
+      padding: 14px;
+      width: 260px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.25s;
+    }
+
+    .option:hover {
+      transform: scale(1.05);
+      background: #ffe6f0;
+    }
+
+    #result { font-size: 18px; margin-top: 10px; }
+
+    #score { margin-top: 10px; font-size: 16px; }
+
+    #countdown { margin-top: 10px; font-size: 18px; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🌍 Trip Surprise Quiz</h1>
+  <p id="question"></p>
+  <div id="options"></div>
+  <p id="result"></p>
+  <p id="score"></p>
+  <p id="countdown"></p>
+</div>
+
+<!-- Sound Effects -->
+<audio id="correctSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_401.mp3"></audio>
+<audio id="winSound" src="https://cdn.pixabay.com/download/audio/2022/03/10/audio_279.mp3"></audio>
+
+<!-- Confetti Library -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<script>
+const tripDate = new Date("March 12, 2026"); // CHANGE DATE HERE
+
+const quiz = [
+  {
+    q: "This destination is famous for beaches & temples 🌴",
+    options: ["Thailand", "Indonesia", "Maldives", "Vietnam"],
+    answer: "Indonesia"
+  },
+  {
+    q: "Which island Sneha the explorer is visiting? 🏝️",
+    options: ["Phuket", "Bali", "Lombok", "Langkawi"],
+    answer: "Bali"
+  },
+  {
+    q: "Famous rice terraces & peaceful vibes 🌾",
+    options: ["Kuta", "Ubud", "Seminyak", "Canggu"],
+    answer: "Ubud"
+  },
+  {
+    q: "Sunrise hike on Mount ____ ⛰️",
+    options: ["Agung", "Batur", "Rinjani", "Merapi"],
+    answer: "Batur"
+  },
+  {
+    q: "Must-try dish 🍚",
+    options: ["Pad Thai", "Nasi Goreng", "Pho", "Biryani"],
+    answer: "Nasi Goreng"
+  }
+];
+
+let current = 0;
+let score = 0;
+
+function loadQuestion() {
+  document.getElementById("question").innerText = quiz[current].q;
+  const optionsDiv = document.getElementById("options");
+  optionsDiv.innerHTML = "";
+
+  quiz[current].options.forEach(option => {
+    const btn = document.createElement("div");
+    btn.innerText = option;
+    btn.className = "option";
+    btn.onclick = () => checkAnswer(option);
+    optionsDiv.appendChild(btn);
+  });
+
+  document.getElementById("score").innerText = "Score: " + score;
+}
+
+function checkAnswer(selected) {
+  if (selected === quiz[current].answer) {
+    score++;
+    document.getElementById("correctSound").play();
+    document.getElementById("result").innerText = "Correct! ✨";
+  } else {
+    document.getElementById("result").innerText = "Oops! Try again 😉";
+    return;
+  }
+
+  current++;
+
+  if (current < quiz.length) {
+    setTimeout(() => {
+      document.getElementById("result").innerText = "";
+      loadQuestion();
+    }, 700);
+  } else {
+    showFinalScreen();
+  }
+}
+
+function showFinalScreen() {
+  document.getElementById("winSound").play();
+
+  confetti({
+    particleCount: 200,
+    spread: 100
+  });
+
+  document.querySelector(".container").innerHTML =
+    `<h1>🎉 Surprise! 🎉</h1>
+     <h2> Time to pack <span style="color:#FFD700">BALI 🌴</span></h2>
+     <p>You scored ${score}/${quiz.length} ❤️</p>
+     <h3 id="countdown"></h3>
+     <p>Time for the explorer to fly ✈️💖</p>`;
+     
+  startCountdown();
+}
+
+function startCountdown() {
+  const timer = setInterval(() => {
+    const now = new Date();
+    const diff = tripDate - now;
+
+    if (diff <= 0) {
+      document.getElementById("countdown").innerText = "It’s travel day!!! ✈️❤️";
+      clearInterval(timer);
+      return;
+    }
+
+    const days = Math.floor(diff / (1000*60*60*24));
+    const hours = Math.floor((diff / (1000*60*60)) % 24);
+
+    document.getElementById("countdown").innerText =
+      "Trip begins in " + days + " days & " + hours + " hours ✈️";
+  }, 1000);
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
